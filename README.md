@@ -14,9 +14,9 @@ only store metadata and image references, never source code.
 Available:
 
 - Wingxtra Precision Landing (`ghcr.io/wingxtra-aerospace/wingxtra-de-precision-landing`, release candidate)
+- DroneEngage (`ghcr.io/wingxtra-aerospace/flightos-droneengage`): communicator, MAVLink and camera modules
 
 Planned:
 
-- DroneEngage (communicator, MAVLink and camera modules)
 - Wingxtra Telemetry
 - Aeryv Bridge

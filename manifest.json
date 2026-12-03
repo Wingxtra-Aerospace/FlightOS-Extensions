@@ -79,5 +79,82 @@
         }
       }
     }
+  },
+  {
+    "identifier": "wingxtra.droneengage",
+    "name": "DroneEngage",
+    "website": "https://github.com/Wingxtra-Aerospace/flightos-droneengage",
+    "docker": "ghcr.io/wingxtra-aerospace/flightos-droneengage",
+    "description": "DroneEngage communicator, MAVLink and camera modules for FlightOS",
+    "extension_logo": null,
+    "company_logo": null,
+    "versions": {
+      "0.1.0": {
+        "type": "device-integration",
+        "website": null,
+        "images": [
+          {
+            "expanded_size": 56717259,
+            "platform": {
+              "architecture": "amd64",
+              "variant": null,
+              "os": "linux"
+            },
+            "digest": "sha256:8bf0a01e21a650912479368a158c11bab4caa6891400cadcf41a43c9a1d80b97"
+          },
+          {
+            "expanded_size": 63516075,
+            "platform": {
+              "architecture": "arm64",
+              "variant": null,
+              "os": "linux"
+            },
+            "digest": "sha256:a32a794563671c65280f2ba200d14157aafff1ae972e6d66203ec780d06d7047"
+          }
+        ],
+        "authors": [
+          {
+            "name": "Wingxtra Aerospace Ltd.",
+            "email": "hello@wingxtra.com"
+          }
+        ],
+        "filter_tags": [
+          "communication",
+          "telemetry",
+          "video",
+          "cloud"
+        ],
+        "extra_links": {},
+        "tag": "0.1.0",
+        "docs": null,
+        "readme": "# DroneEngage for FlightOS\n\nA [FlightOS](https://github.com/Wingxtra-Aerospace/FlightOS) extension that runs the\n[DroneEngage](https://github.com/DroneEngage) modules on the drone's companion computer:\n\n| Module | Source | Job |\n|---|---|---|\n| `de_comm` | [Wingxtra fork](https://github.com/Wingxtra-Aerospace/droneengage_communication), built here | Connects the drone to the DroneEngage server |\n| `de_mavlink` | [Wingxtra fork](https://github.com/Wingxtra-Aerospace/droneengage_mavlink), built here | Telemetry and control through the FlightOS MAVLink router |\n| `de_camera` | DroneEngage's arm64 release from `cloud.ardupilot.org` (checksum pinned) | WebRTC video from USB cameras |\n\nThe camera module needs a full WebRTC tree to build, so the image uses DroneEngage's own release of it.\nIt is only available on arm64 (Raspberry Pi 4 and newer); amd64 images run without video.\nDroneEngage software is redistributed in this image with DroneEngage's permission.\n\n`de_comm` is pinned to upstream `c18c07c` (4.0.0, 2026-08-01): later versions use a login protocol that\nthe Wingxtra DroneEngage servers do not support yet.\n\n## Install\n\nInstall **DroneEngage** from the FlightOS extension store. Then open **DroneEngage** in the FlightOS\nsidebar and enter:\n\n- server and port (default `auth.bridge.wingxtra.com:443`)\n- account email and access code\n- unit ID, group ID and description\n\nSaving writes the module configs and restarts the modules. The access code is stored only on the drone,\nin `/usr/blueos/extensions/droneengage/settings.json` (readable by root only).\n\nThe extension adds a FlightOS MAVLink endpoint named **DroneEngage** (UDP client to `127.0.0.1:14570`),\nso `de_mavlink` never opens the flight controller's serial port itself.\n\n## Advanced settings\n\nEach module's generated config is in `/usr/blueos/extensions/droneengage/generated/`. To change\nanything else, put the keys to override in `<module>.override.json` next to `settings.json`, for example\n`de_camera.override.json`:\n\n```json\n{ \"streaming\": { \"capture_width\": 1280, \"capture_height\": 720, \"capture_fps\": 15 } }\n```\n\nOverrides are merged into the module's default config every time the modules start.\n\n## Development\n\n```bash\npython -m unittest discover -s tests\ndocker build --build-arg VERSION=0.1.0-dev -t droneengage:dev .\n```\n\nThe module sources are pinned in the `Dockerfile` (`DE_COMM_COMMIT`, `DE_MAVLINK_COMMIT`, `DE_CAMERA_URL`).\nPushing a `v*` tag publishes `ghcr.io/wingxtra-aerospace/flightos-droneengage:<version>` for the store.\n",
+        "support": null,
+        "requirements": null,
+        "company": {
+          "name": "Wingxtra Aerospace Ltd.",
+          "about": "DroneEngage cloud link for FlightOS",
+          "email": "hello@wingxtra.com"
+        },
+        "permissions": {
+          "ExposedPorts": {
+            "8078/tcp": {}
+          },
+          "HostConfig": {
+            "NetworkMode": "host",
+            "Binds": [
+              "/usr/blueos/extensions/droneengage:/data",
+              "/dev:/dev"
+            ],
+            "DeviceCgroupRules": [
+              "c 81:* rmw",
+              "c 189:* rmw"
+            ],
+            "RestartPolicy": {
+              "Name": "unless-stopped"
+            }
+          }
+        }
+      }
+    }
   }
 ]
