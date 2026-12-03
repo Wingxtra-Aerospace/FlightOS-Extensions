@@ -429,5 +429,77 @@
         }
       }
     }
+  },
+  {
+    "identifier": "wingxtra.aeryv",
+    "name": "Aeryv",
+    "website": "https://wingxtra.com",
+    "docker": "ghcr.io/wingxtra-aerospace/aeryv-bridge-installation",
+    "description": "Aeryv bridge: MAVLink telemetry and commands over MQTT",
+    "extension_logo": null,
+    "company_logo": null,
+    "versions": {
+      "0.1.0": {
+        "type": "device-integration",
+        "website": null,
+        "images": [
+          {
+            "expanded_size": 82862498,
+            "platform": {
+              "architecture": "amd64",
+              "variant": null,
+              "os": "linux"
+            },
+            "digest": "sha256:f0e424b9c71841a507f6b8e952693087f56ee1383f63605111037945f2a18282"
+          },
+          {
+            "expanded_size": 81910237,
+            "platform": {
+              "architecture": "arm64",
+              "variant": null,
+              "os": "linux"
+            },
+            "digest": "sha256:72854dad9cd7cee17a1cf7b2e1b9954346692217a7849ca08fc9d16bbc12384c"
+          }
+        ],
+        "authors": [
+          {
+            "name": "Wingxtra Aerospace Ltd.",
+            "email": "hello@wingxtra.com"
+          }
+        ],
+        "filter_tags": [
+          "telemetry",
+          "mqtt",
+          "cloud",
+          "fleet"
+        ],
+        "extra_links": {},
+        "tag": "0.1.0",
+        "docs": null,
+        "readme": "# Aeryv for FlightOS\n\nA [FlightOS](https://github.com/Wingxtra-Aerospace/FlightOS) extension that runs the Aeryv bridge on the drone's\ncompanion computer. The bridge publishes the drone's MAVLink telemetry, health and events to Aeryv's MQTT broker and\ncarries Aeryv's commands, missions and geofences back to the flight controller.\n\nThe bridge is Aeryv's software, built from their repository (`wheels/aeryv_bridge-0.1.0-py3-none-any.whl`, checksum\npinned in the `Dockerfile`) and redistributed in this image with Aeryv's permission.\n\n## Install\n\nInstall **Aeryv** from the FlightOS extension store. Then open **Aeryv** in the FlightOS sidebar and enter:\n\n- tenant ID and drone ID from Aeryv\n- MQTT broker, port and whether it uses TLS (default port 8883 with TLS)\n- either the MQTT API key, or an enrollment token and the cloud API URL so the drone claims its own key\n\nSaving writes the bridge config and restarts the bridge. The keys are stored only on the drone, in\n`/usr/blueos/extensions/aeryv/` (readable by root only), together with the bridge's message buffer, enrolled key,\nmissions and key-rotation state.\n\nThe extension adds a FlightOS MAVLink endpoint named **Aeryv** (UDP client to `127.0.0.1:14551`), so the bridge\nnever opens the flight controller's serial port itself. The bridge sends its commands as MAVLink system 253.\n\nTelemetry is only published once the flight controller reports a position; health and metadata are published from\nthe start.\n\n## Advanced settings\n\nThe generated config is `/usr/blueos/extensions/aeryv/config.yaml`. To set anything else the bridge supports, put\nit in `config.override.yaml` next to it, for example:\n\n```yaml\ntelemetry:\n  publish_rate_hz: 2\nmqtt:\n  ca_cert: /var/lib/aeryv-bridge/aeryv-ca.pem\n```\n\nOverrides are merged into the generated config every time the bridge starts.\n\n## Development\n\n```bash\npip install -c constraints.txt wheels/aeryv_bridge-0.1.0-py3-none-any.whl pytest\npython -m pytest\ndocker build --build-arg VERSION=0.1.0-dev -t aeryv:dev .\n```\n\nPushing a `v*` tag publishes `ghcr.io/wingxtra-aerospace/aeryv-bridge-installation:<version>` for the store.\n",
+        "support": null,
+        "requirements": null,
+        "company": {
+          "name": "Wingxtra Aerospace Ltd.",
+          "about": "Aeryv bridge for FlightOS",
+          "email": "hello@wingxtra.com"
+        },
+        "permissions": {
+          "ExposedPorts": {
+            "8076/tcp": {}
+          },
+          "HostConfig": {
+            "NetworkMode": "host",
+            "Binds": [
+              "/usr/blueos/extensions/aeryv:/var/lib/aeryv-bridge"
+            ],
+            "RestartPolicy": {
+              "Name": "unless-stopped"
+            }
+          }
+        }
+      }
+    }
   }
 ]

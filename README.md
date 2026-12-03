@@ -16,7 +16,4 @@ Available:
 - Wingxtra Precision Landing (`ghcr.io/wingxtra-aerospace/wingxtra-de-precision-landing`, release candidate)
 - DroneEngage (`ghcr.io/wingxtra-aerospace/flightos-droneengage`): communicator, MAVLink and camera modules
 - Wingxtra Telemetry (`ghcr.io/wingxtra-aerospace/wingxtra-de-telemetry-plugin`): sends DroneEngage telemetry to Wingxtra Fleet
-
-Planned:
-
-- Aeryv Bridge
+- Aeryv (`ghcr.io/wingxtra-aerospace/aeryv-bridge-installation`): Aeryv bridge, MAVLink telemetry and commands over MQTT
