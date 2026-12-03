@@ -501,5 +501,91 @@
         }
       }
     }
+  },
+  {
+    "identifier": "wingxtra.cockpit",
+    "name": "Wingxtra Cockpit",
+    "website": "https://github.com/Wingxtra-Aerospace/cockpit",
+    "docker": "ghcr.io/wingxtra-aerospace/cockpit",
+    "description": "Ground control station for FlightOS drones, built on Blue Robotics' Cockpit",
+    "extension_logo": null,
+    "company_logo": null,
+    "versions": {
+      "1.0.0": {
+        "type": "other",
+        "website": null,
+        "images": [
+          {
+            "expanded_size": 26467480,
+            "platform": {
+              "architecture": "arm",
+              "variant": "v7",
+              "os": "linux"
+            },
+            "digest": "sha256:9931862181f6307fc194201cb094b5b2cf10d1c95cd78498d7e045873f4d4ba2"
+          },
+          {
+            "expanded_size": 26682581,
+            "platform": {
+              "architecture": "arm64",
+              "variant": null,
+              "os": "linux"
+            },
+            "digest": "sha256:283a50dac15e5cdfa96ace774dbe8071ebc1e1c4464084c6b6db7049e19fe0a8"
+          },
+          {
+            "expanded_size": 26726137,
+            "platform": {
+              "architecture": "amd64",
+              "variant": null,
+              "os": "linux"
+            },
+            "digest": "sha256:257ad620b535333cae65e093a5dc46126fa102277a15710a2fdb6fc0d2b83531"
+          }
+        ],
+        "authors": [
+          {
+            "name": "Wingxtra Aerospace Ltd.",
+            "email": "hello@wingxtra.com"
+          }
+        ],
+        "filter_tags": [
+          "vehicle-control",
+          "control-station",
+          "ground-station",
+          "navigation",
+          "joystick",
+          "mission-planning"
+        ],
+        "extra_links": {
+          "github": "https://github.com/Wingxtra-Aerospace/cockpit",
+          "upstream": "https://github.com/bluerobotics/cockpit"
+        },
+        "tag": "1.0.0",
+        "docs": null,
+        "readme": "# Wingxtra Cockpit\n\nWingxtra Cockpit is Wingxtra Aerospace's build of [Cockpit](https://github.com/bluerobotics/cockpit), the ground\ncontrol station created by Blue Robotics, packaged as a [FlightOS](https://github.com/Wingxtra-Aerospace/FlightOS)\nextension.\n\nIt is Cockpit 1.19.0 with Wingxtra names and artwork. Cockpit's features, settings and\n[documentation](https://blueos.cloud/cockpit/docs) apply unchanged.\n\n## Install\n\nInstall **Wingxtra Cockpit** from the FlightOS extension store and open it from the FlightOS sidebar. It replaces\nBlue Robotics' Cockpit, so uninstall that one if it is installed.\n\n## Source and licence\n\nCockpit is licensed under AGPL-3.0-only or the Cockpit Custom licence (see [LICENSE.md](LICENSE.md)). The source\nof every Wingxtra Cockpit release is the matching `v*` tag of\n[Wingxtra-Aerospace/cockpit](https://github.com/Wingxtra-Aerospace/cockpit); Wingxtra's changes are on the\n`wingxtra/1.19` branch. Wingxtra Cockpit is versioned on its own, starting at 1.0.0.\n\n## Development\n\n```bash\nyarn install\nyarn build\ndocker build --build-arg VERSION=0.0.0-dev -t wingxtra-cockpit:dev .\n```\n\nPushing a `v*` tag publishes `ghcr.io/wingxtra-aerospace/cockpit:<version>` for the store\n(`.github/workflows/flightos.yml`).\n",
+        "support": null,
+        "requirements": null,
+        "company": {
+          "about": "Blue Robotics Cockpit, built for FlightOS by Wingxtra Aerospace",
+          "name": "Wingxtra Aerospace Ltd.",
+          "email": "hello@wingxtra.com"
+        },
+        "permissions": {
+          "ExposedPorts": {
+            "8000/tcp": {}
+          },
+          "HostConfig": {
+            "PortBindings": {
+              "8000/tcp": [
+                {
+                  "HostPort": ""
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
   }
 ]

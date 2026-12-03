@@ -17,3 +17,4 @@ Available:
 - DroneEngage (`ghcr.io/wingxtra-aerospace/flightos-droneengage`): communicator, MAVLink and camera modules
 - Wingxtra Telemetry (`ghcr.io/wingxtra-aerospace/wingxtra-de-telemetry-plugin`): sends DroneEngage telemetry to Wingxtra Fleet
 - Aeryv (`ghcr.io/wingxtra-aerospace/aeryv-bridge-installation`): Aeryv bridge, MAVLink telemetry and commands over MQTT
+- Wingxtra Cockpit (`ghcr.io/wingxtra-aerospace/cockpit`): ground control station, Wingxtra's build of Blue Robotics' Cockpit
