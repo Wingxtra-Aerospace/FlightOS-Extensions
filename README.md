@@ -11,9 +11,12 @@ https://raw.githubusercontent.com/Wingxtra-Aerospace/FlightOS-Extensions/main/ma
 (identifier, name, description, Docker image, and per-version metadata). It holds
 only store metadata and image references, never source code.
 
-The store is empty for now. Wingxtra extensions planned for it:
+Available:
 
-- Wingxtra Precision Landing
+- Wingxtra Precision Landing (`ghcr.io/wingxtra-aerospace/wingxtra-de-precision-landing`, release candidate)
+
+Planned:
+
 - DroneEngage (communicator, MAVLink and camera modules)
 - Wingxtra Telemetry
 - Aeryv Bridge
