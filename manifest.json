@@ -590,5 +590,90 @@
         }
       }
     }
+  },
+  {
+    "identifier": "wingxtra.tailscale",
+    "name": "Tailscale",
+    "website": "https://github.com/Wingxtra-Aerospace/flightos-tailscale",
+    "docker": "ghcr.io/wingxtra-aerospace/flightos-tailscale",
+    "description": "Reach a FlightOS vehicle from anywhere through Tailscale 1.106.4",
+    "extension_logo": null,
+    "company_logo": null,
+    "versions": {
+      "1.0.0": {
+        "type": "tool",
+        "website": null,
+        "images": [
+          {
+            "expanded_size": 92589215,
+            "platform": {
+              "architecture": "amd64",
+              "variant": null,
+              "os": "linux"
+            },
+            "digest": "sha256:f5117244a7de252d77db0be21b823f04aeef0c8993cc5a5255565fa59dbb01ef"
+          },
+          {
+            "expanded_size": 89384341,
+            "platform": {
+              "architecture": "arm64",
+              "variant": null,
+              "os": "linux"
+            },
+            "digest": "sha256:594d8cf9efc3b03e61992e38eb7d8d6463a7f46e3863ff9e3ec1608f451a3b45"
+          }
+        ],
+        "authors": [
+          {
+            "name": "Wingxtra Aerospace Ltd.",
+            "email": "hello@wingxtra.com"
+          }
+        ],
+        "filter_tags": [
+          "communication",
+          "network",
+          "vpn",
+          "remote-access"
+        ],
+        "extra_links": {
+          "github": "https://github.com/Wingxtra-Aerospace/flightos-tailscale"
+        },
+        "tag": "1.0.0",
+        "docs": null,
+        "readme": "# Tailscale for FlightOS\n\nA [FlightOS](https://github.com/Wingxtra-Aerospace/FlightOS) extension that puts the vehicle on your\n[Tailscale](https://tailscale.com) network, so you can reach FlightOS, Cockpit and SSH from anywhere the\nvehicle has internet (4G, Wi-Fi, Ethernet), without opening ports.\n\nIt runs the official Tailscale binaries (version pinned in the [Dockerfile](Dockerfile), checksums\nverified at build time) on the host network, so the vehicle gets a normal `tailscale0` interface.\n\n## Install\n\nInstall **Tailscale** from the FlightOS extension store, then open **Tailscale** in the FlightOS sidebar.\nSign in one of two ways:\n\n- **Login link:** optionally enter a device name, click **Get a login link**, open the link, sign in to\n  Tailscale and approve the vehicle.\n- **Auth key:** create an auth key in the [Tailscale admin console](https://login.tailscale.com/admin/settings/keys)\n  and paste it. Handy for setting up many vehicles. The key is used once and is not stored.\n\nThe page then shows the vehicle's Tailscale IP and name. To keep a vehicle signed in for good, disable key\nexpiry for it in the Tailscale admin console.\n\nThe extension does not change the vehicle's DNS (`--accept-dns=false`), so FlightOS keeps resolving names\nas before.\n\nThe node's identity is kept in `/usr/blueos/extensions/wingxtra-tailscale` on the vehicle, so it survives\nextension updates and FlightOS updates.\n\n## Running next to a host install of Tailscale\n\nA vehicle that already runs Tailscale on the host owns `tailscale0` and UDP port 41641. To try the\nextension alongside it, put this in `/usr/blueos/extensions/wingxtra-tailscale/options.json` and restart the\nextension:\n\n```json\n{\"tun\": \"userspace-networking\", \"port\": 41642}\n```\n\nIn userspace mode the vehicle is reachable on its new Tailscale IP (connections are passed to the vehicle's\nown ports), but it does not get a `tailscale0` interface. To move over for good, disable the host install\n(`sudo systemctl disable --now tailscaled`), delete `options.json` and restart the extension: it keeps the\nsame Tailscale identity and IP.\n\n## Development\n\n```sh\npython -m unittest discover -s tests -v\ndocker build -t flightos-tailscale .\n```\n\nCI builds amd64 and arm64 images. Tags `v*` publish `ghcr.io/wingxtra-aerospace/flightos-tailscale:<version>`\nfor the FlightOS extension store.\n\nTailscale is a trademark of Tailscale Inc. This extension is not affiliated with Tailscale. The Tailscale\nclient is [open source](https://github.com/tailscale/tailscale) under the BSD 3-Clause licence.\n",
+        "support": null,
+        "requirements": null,
+        "company": {
+          "name": "Wingxtra Aerospace Ltd.",
+          "about": "Tailscale remote access for FlightOS",
+          "email": "hello@wingxtra.com"
+        },
+        "permissions": {
+          "ExposedPorts": {
+            "8075/tcp": {}
+          },
+          "HostConfig": {
+            "NetworkMode": "host",
+            "CapAdd": [
+              "NET_ADMIN",
+              "NET_RAW"
+            ],
+            "Devices": [
+              {
+                "PathOnHost": "/dev/net/tun",
+                "PathInContainer": "/dev/net/tun",
+                "CgroupPermissions": "rwm"
+              }
+            ],
+            "Binds": [
+              "/usr/blueos/extensions/wingxtra-tailscale:/var/lib/tailscale"
+            ],
+            "RestartPolicy": {
+              "Name": "unless-stopped"
+            }
+          }
+        }
+      }
+    }
   }
 ]
