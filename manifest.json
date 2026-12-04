@@ -582,6 +582,9 @@
                   "HostPort": ""
                 }
               ]
+            },
+            "RestartPolicy": {
+              "Name": "unless-stopped"
             }
           }
         }
