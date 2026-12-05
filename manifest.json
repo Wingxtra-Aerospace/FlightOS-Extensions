@@ -77,6 +77,83 @@
             "PidsLimit": 256
           }
         }
+      },
+      "1.0.0-rc.3": {
+        "type": "device-integration",
+        "website": null,
+        "images": [
+          {
+            "expanded_size": 160586597,
+            "platform": {
+              "architecture": "amd64",
+              "variant": null,
+              "os": "linux"
+            },
+            "digest": "sha256:fe1038149cfb3adadc969aeae1cd26a739a32f4a71f19677b40ff04696be1f81"
+          },
+          {
+            "expanded_size": 312576872,
+            "platform": {
+              "architecture": "arm64",
+              "variant": null,
+              "os": "linux"
+            },
+            "digest": "sha256:35aac9eb04e9a1994c1e2e956b9f455d938355e1cc0159b8a832a1db64e56784"
+          }
+        ],
+        "authors": [
+          {
+            "name": "Wingxtra Aerospace Ltd.",
+            "email": "hello@wingxtra.com"
+          }
+        ],
+        "filter_tags": [
+          "navigation",
+          "positioning",
+          "camera"
+        ],
+        "extra_links": {},
+        "tag": "1.0.0-rc.3",
+        "docs": null,
+        "readme": "# Wingxtra Precision Landing — BlueOS extension\n\nA companion-computer service that estimates the **shared landing-board origin from multiple AprilTags**, using calibrated camera intrinsics and the physical board dimensions. It sends MAVLink 2 `LANDING_TARGET` position measurements to ArduPilot through an onboard router.\n\n**Version 1.0.0-rc.2 is a release candidate for integration and aircraft validation.** Automated software tests do not establish flight qualification. This repository includes the extension, calibration interface, tests, and a commissioning procedure; no camera/aircraft combination is yet listed as flight validated.\n\n## Development plan and progress\n\nThe [project status tracker](docs/PROJECT_STATUS.md) records completed work, remaining tasks, blockers and evidence. The [development plan](docs/DEVELOPMENT_PLAN.md) covers fixed cameras, future gimbal support and a Wingxtra QuadPlane applet. See also the [decision log](docs/DECISION_LOG.md), [validation matrix](docs/VALIDATION_MATRIX.md) and [progress history](docs/PROGRESS_LOG.md).\n\nImplementation of explicit fixed/gimbal camera modes and the Wingxtra\nQuadPlane applet is now under review. See [camera profiles and installation\nmodes](docs/CAMERA_MODES.md) and [the applet guide](applets/README.md). This does\nnot establish SITL, bench or flight qualification. Updates to work and\nrequirements must update the tracker and evidence alongside the change.\n\n## What is included\n\n- Original joint board-pose implementation with AprilTag `tag36h11`, robust multi-tag fitting and whole-tag outlier rejection. A single visible known tag can still locate the common board origin.\n- Correct `BODY_FRD` position, positive PnP distance, capture/receipt timestamp and persistent MAVLink sequence numbers.\n- Recent autopilot heartbeat requirement; stale, repeated, distant, poor-fit and jumping measurements are suppressed. Lost targets must be reacquired.\n- BlueOS web interface: live preview, camera/mount setup, board import and SVG export, calibration capture/solve/import/export, connection settings and local diagnostic logs.\n- Camera calibration bound to the source, camera identity, lens profile and resolution. No aircraft calibration is shipped.\n- RTSP, HTTP MJPEG and USB/V4L2 input. Picamera2 is optional for a native Raspberry Pi installation; it is never an unconditional import.\n- Docker/BlueOS packaging for **64-bit ARM and x86-64**. The candidate image does not support 32-bit ARM or direct CSI/libcamera access inside the container.\n- Native DroneEngage DataBus output as an advanced option, with corrected registration, routing envelope and UDP chunk framing. A separate raw MAVLink heartbeat feed is required.\n\n## Install on BlueOS\n\nFollow [the BlueOS installation guide](docs/BLUEOS_INSTALL.md). The default architecture is:\n\n```mermaid\nflowchart TD\n    C[Flight camera] --> V[Wingxtra extension]\n    V -->|LANDING_TARGET| R[BlueOS MAVLink router]\n    R --> F[ArduPilot flight controller]\n    F -->|Heartbeat| R\n    R --> V\n    D[DroneEngage, optional] <--> R\n```\n\nBlueOS owns the physical flight-controller link. This extension never opens a serial MAVLink port. Only one precision-landing publisher should be active for a vehicle.\n\nThe workflow in **Actions → Validate and package BlueOS extension** tests both architectures, exports loadable image archives and, when registry permissions allow, publishes a commit-specific image:\n\n```\nghcr.io/wingxtra-aerospace/wingxtra-de-precision-landing:sha-<full-commit-sha>\n```\n\nUse only a commit whose complete workflow passed. Image publication and package visibility depend on the repository's Actions/GHCR permissions; check the run before attempting installation. There is no `latest` tag and no automatic installation on an aircraft.\n\nFor a local Docker build:\n\n```bash\ndocker build --target test -t wingxtra-pl-tests .\ndocker compose up --build -d\n```\n\nOpen `http://<companion-ip>:8077/`. Set up the camera and UDP endpoint, calibrate, verify the target board, and complete [commissioning](docs/COMMISSIONING.md). First startup has output stopped. Reboot behavior is explicitly configurable.\n\n## Native development / Raspberry Pi\n\nPython 3.11 or newer on Linux 5.1 or newer (kernel UDP receive timestamps are required):\n\n```bash\npython3 -m venv .venv\n. .venv/bin/activate\npip install -e '.[vision,test]'\nwingxtra-pl --data-dir ./data --dry-run\npytest -q\n```\n\n`--dry-run` inhibits MAVLink target output for the lifetime of the process, including requests from the interface. A native Raspberry Pi using the distribution's Picamera2/OpenCV packages should use a virtual environment with `--system-site-packages` and install `.[test]` instead of `.[vision,test]`; see [native installation](docs/NATIVE_INSTALL.md).\n\nRuntime files live in `data/` (or `/data` in the container): `config.json`, `landing-target.json`, `camera.json` and rotating `measurements.jsonl` logs. Imports of `config.yaml` use `wingxtra-pl --config config.yaml`. Camera calibration and runtime files are excluded from git.\n\n## Range and coordinates\n\nThe board's `object_points` are detection-corner coordinates **in metres**. They define the physical scale and the common landing origin. Do not substitute `size_mm`: exports may include a white quiet margin in that value. A board printed at the wrong scale produces the wrong distance even with a low reprojection error.\n\nDefault downward camera transform: `forward = -image_y`, `right = image_x`, `down = optical_z`. Set the camera lever arm in ArduPilot `PLND_CAM_POS_*`; do not add it again in this service.\n\nPnP supplies a distance, so the vision measurement does not inherently require an additional downward rangefinder. The aircraft still needs a working autopilot altitude/navigation solution. Lighting, motion blur, board pixel size, mounting and camera latency determine the usable operating range; no altitude or accuracy envelope is claimed without aircraft measurements.\n\n## Validation and provenance\n\nSee [architecture and failure behavior](docs/ARCHITECTURE_OVERVIEW.md), [commissioning and test evidence](docs/COMMISSIONING.md), [the second code review](docs/SECOND_REVIEW.md), and [changes from the earlier implementation](docs/CHANGELOG.md).\n\nThe extension follows the [BlueOS extension interface](https://blueos.cloud/docs/stable/development/extensions/) and [MAVLink landing-target protocol](https://mavlink.io/en/services/landing_target.html). ArduPilot integration uses the MAVLink precision-landing backend. QuadPlane requires additional version-matched flight-controller integration; see [installation](docs/BLUEOS_INSTALL.md). Tests cover decoded packet fields, rendered multi-tag images, calibration, UDP transport and service behavior. DataBus framing is checked against the [DroneEngage client protocol](https://github.com/DroneEngage/droneengage_databus/tree/main/python); live DroneEngage forwarding must also be verified on the installed version.\n\nThe companion extension is MIT licensed and does not incorporate code from the GPL-licensed BlueOS community extension. The separately installed Wingxtra QuadPlane applet is an attributed ArduPilot derivative under GPL-3.0-or-later; see `applets/README.md` and `applets/COPYING`.\n",
+        "support": null,
+        "requirements": null,
+        "company": {
+          "name": "Wingxtra Aerospace Ltd.",
+          "about": "Multi-tag precision landing",
+          "email": "hello@wingxtra.com"
+        },
+        "permissions": {
+          "ExposedPorts": {
+            "8077/tcp": {}
+          },
+          "HostConfig": {
+            "NetworkMode": "host",
+            "Binds": [
+              "/usr/blueos/extensions/wingxtra-precision-landing:/data",
+              "/dev:/dev",
+              "/run/udev:/run/udev:ro"
+            ],
+            "DeviceCgroupRules": [
+              "c 81:* rmw",
+              "c 237:* rmw",
+              "c 252:* rmw"
+            ],
+            "RestartPolicy": {
+              "Name": "unless-stopped"
+            },
+            "CapDrop": [
+              "ALL"
+            ],
+            "SecurityOpt": [
+              "no-new-privileges:true"
+            ],
+            "CpuPeriod": 100000,
+            "CpuQuota": 200000,
+            "Memory": 1073741824,
+            "PidsLimit": 256
+          }
+        }
       }
     }
   },
