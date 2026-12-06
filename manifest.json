@@ -1038,6 +1038,66 @@
             }
           }
         }
+      },
+      "0.1.1": {
+        "type": "device-integration",
+        "website": null,
+        "images": [
+          {
+            "expanded_size": 78677136,
+            "platform": {
+              "architecture": "amd64",
+              "variant": null,
+              "os": "linux"
+            },
+            "digest": "sha256:4e11465b78973b53b62b682748b29441cb190e3861acab624f6f252e965ecaba"
+          },
+          {
+            "expanded_size": 78335052,
+            "platform": {
+              "architecture": "arm64",
+              "variant": null,
+              "os": "linux"
+            },
+            "digest": "sha256:e10a15fc427f5352f7c7ae97702e1cffb19cc26d8ae12c28d373926c2b31284f"
+          }
+        ],
+        "authors": [
+          {
+            "name": "Wingxtra Aerospace Ltd.",
+            "email": "hello@wingxtra.com"
+          }
+        ],
+        "filter_tags": [
+          "camera",
+          "gimbal",
+          "siyi"
+        ],
+        "extra_links": {},
+        "tag": "0.1.1",
+        "docs": null,
+        "readme": "# SIYI Gimbal for FlightOS\n\nControls a SIYI gimbal camera (tested with the NV10) connected to the companion computer over Ethernet.\n\n- **Control page** on port 8074: hold-to-move pan/tilt pad, center, look down, zoom, main/picture-in-picture view\n  (zoom, wide, thermal), photo and record. Add it to Cockpit with an iFrame widget pointing at\n  `http://<vehicle>:8074`.\n- **ArduPilot gimbal**: the extension is a MAVLink gimbal device (component 154), so with `MNT1_TYPE=6` ArduPilot\n  drives it from RC, regions of interest, missions and ground station gimbal commands.\n- **MAVLink camera** (component 100, `camera_component_id` in `/data/settings.json`): `MAV_CMD_SET_CAMERA_ZOOM`, `MAV_CMD_SET_CAMERA_SOURCE` (1 = visible,\n  2 = thermal), `MAV_CMD_IMAGE_START_CAPTURE` and `MAV_CMD_VIDEO_START/STOP_CAPTURE` sent to component 100, and through ArduPilot with `CAM1_TYPE=5`.\n\n## Setup\n\n1. Give the companion computer an address on the camera's network. SIYI cameras ship on `192.168.144.25`; in\n   FlightOS add e.g. `192.168.144.20` to the Ethernet interface (Network → eth0 → add static IP).\n2. Switch the camera's streams to H.264 if they are H.265 (browsers can't play H.265 over WebRTC), and add\n   `rtsp://192.168.144.25:8554/video1` (and `video2`) in Video Streams as Redirect streams. Disable MAVLink on those\n   streams so they don't take camera component IDs.\n3. Install this extension. It adds a \"SIYI Gimbal\" MAVLink endpoint (UDP 14571) to the autopilot router.\n4. In ArduPilot set `MNT1_TYPE=6` and reboot. Optionally `CAM1_TYPE=5` and `MNT1_RC_RATE` for RC rate control.\n5. ArduPilot only looks for its camera at component 100 and keeps the first type it hears there. With DroneEngage\n   installed, untick \"Announce as the autopilot's camera\" in its settings (DroneEngage 0.1.3 or later), then reboot\n   the flight controller.\n\nThe camera address can be changed in the control page's settings.\n\nCommands that turn the gimbal at a speed stop by themselves if they aren't refreshed within 0.6 s, so a closed page\nor lost link can't leave it spinning.\n\n## Development\n\n```\npip install pymavlink==2.4.50\npython -m unittest discover -s tests\n```\n\n`tools/params.py` reads and sets ArduPilot parameters through FlightOS's router, e.g.\n`python3 params.py MNT1_TYPE=6 CAM1_TYPE`.\n",
+        "support": null,
+        "requirements": null,
+        "company": {
+          "name": "Wingxtra Aerospace Ltd.",
+          "about": "SIYI gimbal control for FlightOS",
+          "email": "hello@wingxtra.com"
+        },
+        "permissions": {
+          "ExposedPorts": {
+            "8074/tcp": {}
+          },
+          "HostConfig": {
+            "NetworkMode": "host",
+            "Binds": [
+              "/usr/blueos/extensions/siyi:/data"
+            ],
+            "RestartPolicy": {
+              "Name": "unless-stopped"
+            }
+          }
+        }
       }
     }
   }
