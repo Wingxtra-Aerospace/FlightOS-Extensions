@@ -1158,6 +1158,66 @@
             }
           }
         }
+      },
+      "0.1.3": {
+        "type": "device-integration",
+        "website": null,
+        "images": [
+          {
+            "expanded_size": 78679321,
+            "platform": {
+              "architecture": "amd64",
+              "variant": null,
+              "os": "linux"
+            },
+            "digest": "sha256:0eb908e377e14eefb52cba6ca98568bd37df45a92a07abc34987e9ad30460871"
+          },
+          {
+            "expanded_size": 78337236,
+            "platform": {
+              "architecture": "arm64",
+              "variant": null,
+              "os": "linux"
+            },
+            "digest": "sha256:0baaae87f94644938b4add2d53a6003a270a82b81c2d969ad52220617d02c977"
+          }
+        ],
+        "authors": [
+          {
+            "name": "Wingxtra Aerospace Ltd.",
+            "email": "hello@wingxtra.com"
+          }
+        ],
+        "filter_tags": [
+          "camera",
+          "gimbal",
+          "siyi"
+        ],
+        "extra_links": {},
+        "tag": "0.1.3",
+        "docs": null,
+        "readme": "# SIYI Gimbal for FlightOS\n\nControls a SIYI gimbal camera (tested with the NV10) connected to the companion computer over Ethernet.\n\n- **Control page** on port 8074: hold-to-move pan/tilt pad, center, look down, zoom, main/picture-in-picture view\n  (zoom, wide, thermal), photo and record. Add it to Cockpit with an iFrame widget pointing at\n  `http://<vehicle>:8074`.\n- **ArduPilot gimbal**: the extension is a MAVLink gimbal device (component 154), so with `MNT1_TYPE=6` ArduPilot\n  drives it from RC, regions of interest, missions and ground station gimbal commands.\n- **MAVLink camera** (component 100, `camera_component_id` in `/data/settings.json`): `MAV_CMD_SET_CAMERA_ZOOM`, `MAV_CMD_SET_CAMERA_SOURCE` (1 = visible,\n  2 = thermal), `MAV_CMD_IMAGE_START_CAPTURE` and `MAV_CMD_VIDEO_START/STOP_CAPTURE` sent to component 100, and through ArduPilot with `CAM1_TYPE=6`.\n\n- **Video for ground stations** on port 8555: the camera's RTSP streams relayed through the companion computer\n  (`rtsp://<vehicle>:8555/video1` and `video2`, over TCP) and announced over MAVLink, so QGroundControl finds them by\n  itself. The announced address is the vehicle's Tailscale address when it has one (it works at home and\n  remotely), otherwise its default route's; set `video_host` in `/data/settings.json` to override it.\n\n## Setup\n\n1. Give the companion computer an address on the camera's network. SIYI cameras ship on `192.168.144.25`; in\n   FlightOS add e.g. `192.168.144.20` to the Ethernet interface (Network → eth0 → add static IP).\n2. Switch the camera's streams to H.264 if they are H.265 (browsers can't play H.265 over WebRTC), and add\n   `rtsp://192.168.144.25:8554/video1` (and `video2`) in Video Streams as Redirect streams. Disable MAVLink on those\n   streams so they don't take camera component IDs.\n3. Install this extension. It adds a \"SIYI Gimbal\" MAVLink endpoint (UDP 14571) to the autopilot router.\n4. In ArduPilot set `MNT1_TYPE=6` and reboot. Optionally `CAM1_TYPE=6` and `MNT1_RC_RATE` for RC rate control.\n5. ArduPilot only looks for its camera at component 100 and keeps the first type it hears there. With DroneEngage\n   installed, untick \"Announce as the autopilot's camera\" in its settings (DroneEngage 0.1.3 or later), then reboot\n   the flight controller.\n\nThe camera address can be changed in the control page's settings.\n\nCommands that turn the gimbal at a speed stop by themselves if they aren't refreshed within 0.6 s, so a closed page\nor lost link can't leave it spinning.\n\n## Development\n\n```\npip install pymavlink==2.4.50\npython -m unittest discover -s tests\n```\n\n`tools/params.py` reads and sets ArduPilot parameters through FlightOS's router, e.g.\n`python3 params.py MNT1_TYPE=6 CAM1_TYPE`.\n",
+        "support": null,
+        "requirements": null,
+        "company": {
+          "name": "Wingxtra Aerospace Ltd.",
+          "about": "SIYI gimbal control for FlightOS",
+          "email": "hello@wingxtra.com"
+        },
+        "permissions": {
+          "ExposedPorts": {
+            "8074/tcp": {}
+          },
+          "HostConfig": {
+            "NetworkMode": "host",
+            "Binds": [
+              "/usr/blueos/extensions/siyi:/data"
+            ],
+            "RestartPolicy": {
+              "Name": "unless-stopped"
+            }
+          }
+        }
       }
     }
   }
