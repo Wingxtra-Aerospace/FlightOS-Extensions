@@ -19,3 +19,8 @@ Available:
 - Aeryv (`ghcr.io/wingxtra-aerospace/aeryv-bridge-installation`): Aeryv bridge, MAVLink telemetry and commands over MQTT
 - Wingxtra Cockpit (`ghcr.io/wingxtra-aerospace/cockpit`): ground control station, Wingxtra's build of Blue Robotics' Cockpit
 - Tailscale (`ghcr.io/wingxtra-aerospace/flightos-tailscale`): remote access to the vehicle through Tailscale
+
+NexusOS reads `nexusos.json` instead, in the same format. Its packages are built for NexusOS and tested on it, so an
+extension can have a different image there. FlightOS never reads that file.
+
+- SIYI Gimbal (`ghcr.io/wingxtra-aerospace/nexusos-siyi`)
