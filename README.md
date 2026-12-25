@@ -25,3 +25,5 @@ extension can have a different image there. FlightOS never reads that file.
 
 - SIYI Gimbal (`ghcr.io/wingxtra-aerospace/nexusos-siyi`)
 - Nexus Winch (`ghcr.io/wingxtra-aerospace/flightos-winch`), not yet tested with a real winch
+- Wingxtra Telemetry (`ghcr.io/wingxtra-aerospace/wingxtra-de-telemetry-plugin`)
+- Wingxtra Precision Landing (`ghcr.io/wingxtra-aerospace/wingxtra-de-precision-landing`), release candidate

@@ -146,5 +146,156 @@
         }
       }
     }
+  },
+  {
+    "identifier": "wingxtra.telemetry",
+    "name": "Wingxtra Telemetry",
+    "website": "https://wingxtra.com",
+    "docker": "ghcr.io/wingxtra-aerospace/wingxtra-de-telemetry-plugin",
+    "description": "Sends this drone's telemetry to Wingxtra Fleet",
+    "extension_logo": null,
+    "company_logo": null,
+    "versions": {
+      "0.3.1": {
+        "type": "device-integration",
+        "website": null,
+        "images": [
+          {
+            "expanded_size": 79828852,
+            "platform": {
+              "architecture": "arm64",
+              "variant": null,
+              "os": "linux"
+            },
+            "digest": "sha256:3a332e860c539dedb20691d9f0b6063569fe83f4d2e479a09d2c491cf76fb111"
+          }
+        ],
+        "authors": [
+          {
+            "name": "Wingxtra Aerospace Ltd.",
+            "email": "hello@wingxtra.com"
+          }
+        ],
+        "filter_tags": [
+          "telemetry",
+          "fleet",
+          "cloud"
+        ],
+        "extra_links": {
+          "github": "https://github.com/Wingxtra-Aerospace/wingxtra-de-telemetry-plugin"
+        },
+        "tag": "0.3.1",
+        "docs": null,
+        "readme": "# Wingxtra Telemetry\n\nSends position, battery, mode and mission progress from the flight controller to Wingxtra Fleet. DroneEngage is not needed.\n\n1. Open this extension's page and enter the drone ID, the Fleet address and the API key.\n2. Save. The page says the sender is running.\n\nThe key stays on the drone. The extension only listens to the flight controller.\n",
+        "support": null,
+        "requirements": null,
+        "company": {
+          "name": "Wingxtra Aerospace Ltd.",
+          "about": "Sends this drone's telemetry to Wingxtra Fleet",
+          "email": "hello@wingxtra.com"
+        },
+        "permissions": {
+          "ExposedPorts": {
+            "8079/tcp": {}
+          },
+          "HostConfig": {
+            "NetworkMode": "host",
+            "Binds": [
+              "/usr/blueos/extensions/wingxtra-telemetry:/data"
+            ],
+            "RestartPolicy": {
+              "Name": "unless-stopped"
+            },
+            "CapDrop": [
+              "ALL"
+            ],
+            "SecurityOpt": [
+              "no-new-privileges:true"
+            ],
+            "Memory": 134217728,
+            "PidsLimit": 64
+          }
+        }
+      }
+    }
+  },
+  {
+    "identifier": "wingxtra.precision-landing",
+    "name": "Wingxtra Precision Landing",
+    "website": "https://wingxtra.com",
+    "docker": "ghcr.io/wingxtra-aerospace/wingxtra-de-precision-landing",
+    "description": "Finds a landing board with the camera and guides ArduPilot to it. Release candidate, not proven in flight",
+    "extension_logo": null,
+    "company_logo": null,
+    "versions": {
+      "1.0.0-rc.5": {
+        "type": "device-integration",
+        "website": null,
+        "images": [
+          {
+            "expanded_size": 312585080,
+            "platform": {
+              "architecture": "arm64",
+              "variant": null,
+              "os": "linux"
+            },
+            "digest": "sha256:10887fed29cd22cffc4655da01f0c4a30648534830e45d842ed342dbf1edd1fb"
+          }
+        ],
+        "authors": [
+          {
+            "name": "Wingxtra Aerospace Ltd.",
+            "email": "hello@wingxtra.com"
+          }
+        ],
+        "filter_tags": [
+          "navigation",
+          "positioning",
+          "camera"
+        ],
+        "extra_links": {},
+        "tag": "1.0.0-rc.5",
+        "docs": null,
+        "readme": "# Wingxtra Precision Landing\n\nFinds a landing board of AprilTags with a camera and tells ArduPilot where it is.\n\n**This is a release candidate. It has not been proven in flight.** Test it on the ground first.\n\n1. Open this extension's page. Under Camera & mount, enter the camera, for example `rtsp://127.0.0.1:8554/video1`.\n2. Calibrate the camera. Nothing is sent to the flight controller before that.\n3. Print the landing board from the page and check its size.\n4. Start the preview, then turn on the MAVLink output.\n\nIt uses about 60% of one processor core of a Raspberry Pi 4 with a 1280 × 720 camera.\n",
+        "support": null,
+        "requirements": null,
+        "company": {
+          "name": "Wingxtra Aerospace Ltd.",
+          "about": "Finds a landing board with the camera and guides ArduPilot to it",
+          "email": "hello@wingxtra.com"
+        },
+        "permissions": {
+          "ExposedPorts": {
+            "8077/tcp": {}
+          },
+          "HostConfig": {
+            "NetworkMode": "host",
+            "Binds": [
+              "/usr/blueos/extensions/wingxtra-precision-landing:/data",
+              "/dev:/dev",
+              "/run/udev:/run/udev:ro"
+            ],
+            "DeviceCgroupRules": [
+              "c 81:* rmw",
+              "c 237:* rmw",
+              "c 252:* rmw"
+            ],
+            "RestartPolicy": {
+              "Name": "unless-stopped"
+            },
+            "CapDrop": [
+              "ALL"
+            ],
+            "SecurityOpt": [
+              "no-new-privileges:true"
+            ],
+            "CpuPeriod": 100000,
+            "CpuQuota": 200000,
+            "Memory": 1073741824,
+            "PidsLimit": 256
+          }
+        }
+      }
+    }
   }
 ]
