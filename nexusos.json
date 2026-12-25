@@ -68,5 +68,83 @@
         }
       }
     }
+  },
+  {
+    "identifier": "wingxtra.winch",
+    "name": "Nexus Winch",
+    "website": "https://github.com/Wingxtra-Aerospace/flightos-winch",
+    "docker": "ghcr.io/wingxtra-aerospace/flightos-winch",
+    "description": "Controls an XD series winch from Nexus. Not yet tested with a real winch",
+    "extension_logo": null,
+    "company_logo": null,
+    "versions": {
+      "0.1.1": {
+        "type": "device-integration",
+        "website": null,
+        "images": [
+          {
+            "expanded_size": 380627532,
+            "platform": {
+              "architecture": "arm64",
+              "variant": null,
+              "os": "linux"
+            },
+            "digest": "sha256:60a4b7e251f01d8bcdd64270500fe2d39e02d376546fa23ccb0857224b8c77cd"
+          }
+        ],
+        "authors": [
+          {
+            "name": "Wingxtra Aerospace Ltd.",
+            "email": "hello@wingxtra.com"
+          }
+        ],
+        "filter_tags": [
+          "delivery",
+          "payload",
+          "winch"
+        ],
+        "extra_links": {},
+        "tag": "0.1.1",
+        "docs": null,
+        "readme": "# Nexus Winch\n\nConnects an XD series winch to Nexus.\n\n**Not yet tested with a real winch.** Make the first test with nothing on the rope.\n\n1. Connect the winch's serial port to the Pi with a USB serial adapter.\n2. Open this extension's page, choose the winch's port and save. Nothing is opened before that.\n3. In Nexus, the Winch button shows the controls once the page says Nexus is connected.\n\n- **Delivery by rangefinder**: lowers, waits until the hook has let go, and raises. It finishes even if the link drops. It needs a rangefinder that points down.\n- **Lost link during a manual move**: the winch stops. It can be set to raise fully, or to carry on.\n",
+        "support": null,
+        "requirements": null,
+        "company": {
+          "name": "Wingxtra Aerospace Ltd.",
+          "about": "Winch control for NexusOS",
+          "email": "hello@wingxtra.com"
+        },
+        "permissions": {
+          "ExposedPorts": {
+            "8082/tcp": {}
+          },
+          "HostConfig": {
+            "NetworkMode": "host",
+            "Binds": [
+              "/usr/blueos/extensions/winch:/data",
+              "/dev:/dev",
+              "/run/udev:/run/udev:ro"
+            ],
+            "DeviceCgroupRules": [
+              "c 4:* rmw",
+              "c 166:* rmw",
+              "c 188:* rmw",
+              "c 204:* rmw"
+            ],
+            "RestartPolicy": {
+              "Name": "unless-stopped"
+            },
+            "CapDrop": [
+              "ALL"
+            ],
+            "SecurityOpt": [
+              "no-new-privileges:true"
+            ],
+            "Memory": 268435456,
+            "PidsLimit": 64
+          }
+        }
+      }
+    }
   }
 ]

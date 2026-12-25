@@ -24,3 +24,4 @@ NexusOS reads `nexusos.json` instead, in the same format. Its packages are built
 extension can have a different image there. FlightOS never reads that file.
 
 - SIYI Gimbal (`ghcr.io/wingxtra-aerospace/nexusos-siyi`)
+- Nexus Winch (`ghcr.io/wingxtra-aerospace/flightos-winch`), not yet tested with a real winch
